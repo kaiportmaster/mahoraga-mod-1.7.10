@@ -25,7 +25,7 @@ import org.lwjgl.opengl.GL11;
 public class Renderer {
     private boolean pushed;
 
-    private static double lerp(double a, double b, float t) {
+    private static double lerp(double a, double b, double t) {
         return a + (b - a) * t;
     }
 
