@@ -5,6 +5,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Buscar el proyecto
+        id: proj
+        run: |
+          if [ -z "$(find . -name settings.gradle)" ]; then
+            z=$(ls *.zip 2>/dev/null | sort | tail -n 1)
+            if [ -n "$z" ]; then unzip -oq "$z" -d proyecto; fi
+          fi
+          f=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$f" ]; then
+            echo "Falta settings.gradle. Archivos del repositorio:"
+            find . -path ./.git -prune -o -type f -print
+            exit 1
+          fi
+          echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -15,7 +29,8 @@ jobs:
         with:
           gradle-version: '8.5'
       - run: gradle build --stacktrace
+        working-directory: ${{ steps.proj.outputs.dir }}
       - uses: actions/upload-artifact@v4
         with:
           name: mahoraga-jar
-          path: build/libs/*.jar
+          path: ${{ steps.proj.outputs.dir }}/build/libs/*.jar
