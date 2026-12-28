@@ -28,6 +28,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      - name: Comprobar repositorio del plugin
+        run: |
+          base=https://nexus.gtnewhorizons.com/repository/public/com/gtnewhorizons/retrofuturagradle
+          curl -sSL -m 60 -w '\nHTTP %{http_code}\n' "$base/com.gtnewhorizons.retrofuturagradle.gradle.plugin/maven-metadata.xml" || true
       - run: gradle build --stacktrace
         working-directory: ${{ steps.proj.outputs.dir }}
       - uses: actions/upload-artifact@v4
